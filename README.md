@@ -30,7 +30,7 @@ so SQLite is only used for local development.
 
 1. Deploy this project to Netlify with the repository root as the base directory.
 2. In **Site configuration → Environment variables**, add:
-   - `ADMIN_PASSWORD`: ADMIN1227252
+   - `ADMIN_PASSWORD`: 12 digit password
    - `ADMIN_SESSION_SECRET`: a separate random secret of at least 32 characters.
 3. Trigger a new deploy so the function receives the variables.
 
