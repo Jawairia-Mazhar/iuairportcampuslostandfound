@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { getStore } from "@netlify/blobs";
+import { connectLambda, getStore } from "@netlify/blobs";
 
 const sessionLifetimeMs = 8 * 60 * 60 * 1000;
 const maxBodyBytes = 5 * 1024 * 1024;
@@ -140,13 +140,14 @@ function adminData(state) {
 }
 
 function normalizePath(event) {
-  const path = new URL(event.rawUrl).pathname;
+  const path = new URL(event.rawUrl || event.path || "/", "http://localhost").pathname;
   const functionPrefix = "/.netlify/functions/api";
   return path.startsWith(functionPrefix) ? path.slice(functionPrefix.length) || "/" : path;
 }
 
-export default async function handler(event) {
+export const handler = async (event) => {
   try {
+    connectLambda(event);
     const store = getStore("iu-campus-lost-and-found");
     const pathname = normalizePath(event);
     const method = event.httpMethod;
@@ -301,4 +302,4 @@ export default async function handler(event) {
       error: error.statusCode ? error.message : "The request could not be completed."
     });
   }
-}
+};
