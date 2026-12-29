@@ -1,12 +1,9 @@
-import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { readFile } from "node:fs/promises";
-import { connectLambda, getStore } from "@netlify/blobs";
+const { createHmac, randomBytes, scryptSync, timingSafeEqual } = require("node:crypto");
+const { connectLambda, getStore } = require("@netlify/blobs");
+const seedData = require("../../seed-data.json");
 
 const sessionLifetimeMs = 8 * 60 * 60 * 1000;
 const maxBodyBytes = 5 * 1024 * 1024;
-const seedData = JSON.parse(
-  await readFile(new URL("../../seed-data.json", import.meta.url), "utf8")
-);
 
 function response(statusCode, body, headers = {}) {
   return {
@@ -145,7 +142,7 @@ function normalizePath(event) {
   return path.startsWith(functionPrefix) ? path.slice(functionPrefix.length) || "/" : path;
 }
 
-export const handler = async (event) => {
+exports.handler = async (event) => {
   try {
     connectLambda(event);
     const store = getStore("iu-campus-lost-and-found");
