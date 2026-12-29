@@ -1,13 +1,11 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   publish = "."
-  functions = "netlify/functions"
 
 [functions]
+  directory = "netlify/functions"
   node_bundler = "esbuild"
-
-[[functions]]
-  name = "api"
-  format = "esm"
 
 [[redirects]]
   from = "/api/*"
