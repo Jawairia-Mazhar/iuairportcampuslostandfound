@@ -22,4 +22,17 @@ by the browser and cannot be imported automatically.
 This local setup is intended for development on one computer; other users cannot
 share the database unless the app and database are deployed on a server.
 
-ADMIN_PASSWORD = admin1227252
+## Deploy to Netlify
+
+This project includes a Netlify Function API backed by Netlify Blobs. Netlify
+does not run the local SQLite server, and its function filesystem is temporary,
+so SQLite is only used for local development.
+
+1. Deploy this project to Netlify with the repository root as the base directory.
+2. In **Site configuration → Environment variables**, add:
+   - `ADMIN_PASSWORD`: ADMIN1227252
+   - `ADMIN_SESSION_SECRET`: a separate random secret of at least 32 characters.
+3. Trigger a new deploy so the function receives the variables.
+
+Do not put either secret in this repository. If a password was previously
+written into a project file, replace it with a new one before deploying.
