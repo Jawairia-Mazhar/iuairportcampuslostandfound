@@ -1,0 +1,102 @@
+{
+  "items": [
+    {
+      "id": "LF-101",
+      "type": "Lost",
+      "name": "Iqra University Student ID Card",
+      "category": "ID Cards",
+      "location": "Library",
+      "date": "2026-05-15",
+      "description": "Blue lanyard with student ID card lost near the second floor reading tables.",
+      "reporter": "Ayesha Siddiqui",
+      "contact": "ayesha.s@iqra.edu.pk",
+      "image": "",
+      "status": "Active"
+    },
+    {
+      "id": "LF-102",
+      "type": "Found",
+      "name": "Black Leather Wallet",
+      "category": "Wallets",
+      "location": "Cafeteria",
+      "date": "2026-05-16",
+      "description": "Found on a corner table during lunch break. Contains cards and some cash.",
+      "reporter": "Hamza Tariq",
+      "contact": "0300-5551234",
+      "image": "",
+      "status": "Active"
+    },
+    {
+      "id": "LF-103",
+      "type": "Found",
+      "name": "Data Structures Textbook",
+      "category": "Books",
+      "location": "CS Lab",
+      "date": "2026-05-14",
+      "description": "Paperback textbook with handwritten notes inside the front cover.",
+      "reporter": "Sana Malik",
+      "contact": "sana.m@iqra.edu.pk",
+      "image": "",
+      "status": "Active"
+    },
+    {
+      "id": "LF-104",
+      "type": "Lost",
+      "name": "Honda Bike Keychain",
+      "category": "Keys",
+      "location": "Parking Area",
+      "date": "2026-05-17",
+      "description": "Single bike key attached to a red metallic keychain.",
+      "reporter": "Bilal Ahmed",
+      "contact": "0321-4449876",
+      "image": "",
+      "status": "Active"
+    },
+    {
+      "id": "LF-105",
+      "type": "Found",
+      "name": "Wireless Earbuds Case",
+      "category": "Electronics",
+      "location": "Auditorium",
+      "date": "2026-05-12",
+      "description": "White charging case left near row F after the seminar.",
+      "reporter": "Zainab Raza",
+      "contact": "zainab.r@iqra.edu.pk",
+      "image": "",
+      "status": "Returned"
+    },
+    {
+      "id": "LF-106",
+      "type": "Lost",
+      "name": "Navy Blue Smartphone",
+      "category": "Mobile Phones",
+      "location": "Main Block",
+      "date": "2026-05-18",
+      "description": "In a transparent silicone cover with a cracked screen protector.",
+      "reporter": "Omar Farooq",
+      "contact": "0333-2227788",
+      "image": "",
+      "status": "Active"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CLM-201",
+      "itemId": "LF-102",
+      "itemName": "Black Leather Wallet",
+      "claimantName": "Saad Ali",
+      "claimantContact": "0312-9990011",
+      "proof": "Has a silver university library card and a Metro bus card inside.",
+      "status": "Pending"
+    },
+    {
+      "id": "CLM-202",
+      "itemId": "LF-105",
+      "itemName": "Wireless Earbuds Case",
+      "claimantName": "Hira Noor",
+      "claimantContact": "hira.n@iqra.edu.pk",
+      "proof": "Small scratch near the hinge and paired automatically with my phone.",
+      "status": "Returned"
+    }
+  ]
+}

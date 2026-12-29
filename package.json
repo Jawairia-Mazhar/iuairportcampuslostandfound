@@ -1,0 +1,12 @@
+{
+  "name": "iu-campus-lost-and-found",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local lost-and-found app backed by SQLite",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}
