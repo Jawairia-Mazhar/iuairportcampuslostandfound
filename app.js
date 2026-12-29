@@ -568,7 +568,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       setAdminView(true);
     }
   } catch (error) {
-    window.alert(`Could not load data from the local database: ${error.message}`);
+    window.alert(`Could not load lost-and-found data: ${error.message}`);
   }
   renderAll();
 });
