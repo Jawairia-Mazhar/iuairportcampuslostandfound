@@ -1,11 +1,61 @@
 const ITEMS_KEY = "iu_lf_items_v1";
 const CLAIMS_KEY = "iu_lf_claims_v1";
+const ADMIN_PASSWORD = "admin123";
+const demoItems = [
+  {
+    id: "LF-101", type: "Lost", name: "Iqra University Student ID Card", category: "ID Cards",
+    location: "Library", date: "2026-05-15",
+    description: "Blue lanyard with student ID card lost near the second floor reading tables.",
+    reporter: "Ayesha Siddiqui", contact: "ayesha.s@iqra.edu.pk", image: "", status: "Active"
+  },
+  {
+    id: "LF-102", type: "Found", name: "Black Leather Wallet", category: "Wallets",
+    location: "Cafeteria", date: "2026-05-16",
+    description: "Found on a corner table during lunch break. Contains cards and some cash.",
+    reporter: "Hamza Tariq", contact: "0300-5551234", image: "", status: "Active"
+  },
+  {
+    id: "LF-103", type: "Found", name: "Data Structures Textbook", category: "Books",
+    location: "CS Lab", date: "2026-05-14",
+    description: "Paperback textbook with handwritten notes inside the front cover.",
+    reporter: "Sana Malik", contact: "sana.m@iqra.edu.pk", image: "", status: "Active"
+  },
+  {
+    id: "LF-104", type: "Lost", name: "Honda Bike Keychain", category: "Keys",
+    location: "Parking Area", date: "2026-05-17",
+    description: "Single bike key attached to a red metallic keychain.",
+    reporter: "Bilal Ahmed", contact: "0321-4449876", image: "", status: "Active"
+  },
+  {
+    id: "LF-105", type: "Found", name: "Wireless Earbuds Case", category: "Electronics",
+    location: "Auditorium", date: "2026-05-12",
+    description: "White charging case left near row F after the seminar.",
+    reporter: "Zainab Raza", contact: "zainab.r@iqra.edu.pk", image: "", status: "Returned"
+  },
+  {
+    id: "LF-106", type: "Lost", name: "Navy Blue Smartphone", category: "Mobile Phones",
+    location: "Main Block", date: "2026-05-18",
+    description: "In a transparent silicone cover with a cracked screen protector.",
+    reporter: "Omar Farooq", contact: "0333-2227788", image: "", status: "Active"
+  }
+];
+const demoClaims = [
+  {
+    id: "CLM-201", itemId: "LF-102", itemName: "Black Leather Wallet",
+    claimantName: "Saad Ali", claimantContact: "0312-9990011",
+    proof: "Has a silver university library card and a Metro bus card inside.", status: "Pending"
+  },
+  {
+    id: "CLM-202", itemId: "LF-105", itemName: "Wireless Earbuds Case",
+    claimantName: "Hira Noor", claimantContact: "hira.n@iqra.edu.pk",
+    proof: "Small scratch near the hinge and paired automatically with my phone.", status: "Returned"
+  }
+];
 
 let itemStore = [];
 let claimStore = [];
 let adminItemStore = [];
 let adminClaimStore = [];
-let adminAuthenticated = false;
 
 function getTodayISO() {
   const now = new Date();
@@ -13,18 +63,6 @@ function getTodayISO() {
   const m = String(now.getMonth() + 1).padStart(2, "0");
   const d = String(now.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
-}
-
-async function apiRequest(path, options) {
-  const response = await fetch(path, {
-    headers: { "Content-Type": "application/json" },
-    ...options
-  });
-  if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
-    throw new Error(body.error || `Request failed (${response.status})`);
-  }
-  return response.json();
 }
 
 function loadItems() {
@@ -35,20 +73,47 @@ function loadClaims() {
   return claimStore;
 }
 
-async function refreshPublicData() {
-  const data = await apiRequest("/api/data");
-  itemStore = data.items;
-  claimStore = data.claims;
+function readStoredArray(key, defaultValue) {
+  const saved = localStorage.getItem(key);
+  if (saved === null) return defaultValue.map((record) => ({ ...record }));
+  const records = JSON.parse(saved);
+  if (!Array.isArray(records)) {
+    throw new Error(`Saved browser data for ${key} is not valid.`);
+  }
+  return records;
 }
 
-async function refreshAdminData() {
-  const data = await apiRequest("/api/admin/data");
-  adminItemStore = data.items;
-  adminClaimStore = data.claims;
+function saveData() {
+  localStorage.setItem(ITEMS_KEY, JSON.stringify(itemStore));
+  localStorage.setItem(CLAIMS_KEY, JSON.stringify(claimStore));
+  adminItemStore = itemStore;
+  adminClaimStore = claimStore;
+}
+
+function updateData(update) {
+  const previousItems = itemStore.map((record) => ({ ...record }));
+  const previousClaims = claimStore.map((record) => ({ ...record }));
+  itemStore = previousItems.map((record) => ({ ...record }));
+  claimStore = previousClaims.map((record) => ({ ...record }));
+  update();
+  try {
+    saveData();
+  } catch (error) {
+    itemStore = previousItems;
+    claimStore = previousClaims;
+    adminItemStore = itemStore;
+    adminClaimStore = claimStore;
+    throw error;
+  }
+}
+
+function makeId(prefix, records) {
+  let number = Date.now();
+  while (records.some((record) => record.id === `${prefix}-${number}`)) number += 1;
+  return `${prefix}-${number}`;
 }
 
 function setAdminView(authenticated) {
-  adminAuthenticated = authenticated;
   document.getElementById("adminLoginView").classList.toggle("hidden", authenticated);
   document.getElementById("adminPanel").classList.toggle("hidden", !authenticated);
 }
@@ -161,7 +226,7 @@ window.openItemModal = function (itemId) {
     </p>
     <p style="margin-bottom:0.5rem;">${escapeHTML(item.description)}</p>
     <p class="privacy-note">
-      <strong>Privacy Notice:</strong> Reported by ${escapeHTML(item.reporter)}. Personal contact details are hidden from public view and verified only by the Campus Administrator.
+      <strong>Demo notice:</strong> Reported by ${escapeHTML(item.reporter)}. Contact details are not shown here, but this localStorage demo does not provide real privacy.
     </p>
     ${claimBtn}
   `;
@@ -297,7 +362,7 @@ function renderBrowseItems() {
 }
 
 // Report Submission Handler (Lost & Found)
-async function handleReportSubmit(e, type) {
+function handleReportSubmit(e, type) {
   e.preventDefault();
   const prefix = type === "Lost" ? "lost" : "found";
   const alertId = `${prefix}Alert`;
@@ -323,6 +388,7 @@ async function handleReportSubmit(e, type) {
   }
 
   const newItem = {
+    id: makeId("LF", itemStore),
     type,
     name,
     category,
@@ -332,17 +398,11 @@ async function handleReportSubmit(e, type) {
     reporter,
     contact,
     image,
+    status: "Active"
   };
 
   try {
-    const data = await apiRequest("/api/items", {
-      method: "POST",
-      body: JSON.stringify(newItem)
-    });
-    itemStore = data.items;
-    claimStore = data.claims;
-    newItem.id = data.createdId;
-    if (adminAuthenticated) await refreshAdminData();
+    updateData(() => itemStore.unshift(newItem));
   } catch (error) {
     showAlert(alertId, `Could not save report: ${error.message}`, "error");
     return;
@@ -356,31 +416,38 @@ async function handleReportSubmit(e, type) {
 }
 
 // Admin Actions
-window.updateClaimStatus = async function (claimId, newStatus) {
+window.updateClaimStatus = function (claimId, newStatus) {
+  const claim = claimStore.find((record) => record.id === claimId);
+  if (!claim) {
+    window.alert("Could not find that claim.");
+    return;
+  }
   try {
-    const data = await apiRequest(`/api/admin/claims/${encodeURIComponent(claimId)}`, {
-      method: "PATCH",
-      body: JSON.stringify({ status: newStatus })
+    updateData(() => {
+      const currentClaim = claimStore.find((record) => record.id === claimId);
+      currentClaim.status = newStatus;
+      if (newStatus === "Returned") {
+        const item = itemStore.find((record) => record.id === currentClaim.itemId);
+        if (item) item.status = "Returned";
+      }
     });
-    adminItemStore = data.items;
-    adminClaimStore = data.claims;
-    await refreshPublicData();
   } catch (error) {
-    window.alert(`Could not update claim: ${error.message}`);
+    window.alert(`Could not save claim status: ${error.message}`);
     return;
   }
   renderAll();
 };
 
-window.deleteItem = async function (itemId) {
+window.deleteItem = function (itemId) {
   if (!confirm(`Delete item ${itemId}?`)) return;
+  if (!itemStore.some((record) => record.id === itemId)) {
+    window.alert("Could not find that item.");
+    return;
+  }
   try {
-    const data = await apiRequest(`/api/admin/items/${encodeURIComponent(itemId)}`, {
-      method: "DELETE"
+    updateData(() => {
+      itemStore = itemStore.filter((record) => record.id !== itemId);
     });
-    adminItemStore = data.items;
-    adminClaimStore = data.claims;
-    await refreshPublicData();
   } catch (error) {
     window.alert(`Could not delete item: ${error.message}`);
     return;
@@ -389,7 +456,7 @@ window.deleteItem = async function (itemId) {
 };
 
 // Initialize App
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", () => {
   const today = getTodayISO();
   document.getElementById("lostDate").max = today;
   document.getElementById("foundDate").max = today;
@@ -441,7 +508,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("lostForm").addEventListener("submit", (e) => handleReportSubmit(e, "Lost"));
   document.getElementById("foundForm").addEventListener("submit", (e) => handleReportSubmit(e, "Found"));
 
-  document.getElementById("claimForm").addEventListener("submit", async (e) => {
+  document.getElementById("claimForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const itemId = document.getElementById("claimItemId").value;
     const claimantName = document.getElementById("claimantName").value.trim();
@@ -453,14 +520,23 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
+    const item = itemStore.find((record) => record.id === itemId && record.status === "Active");
+    if (!item) {
+      showAlert("claimAlert", "The selected item is no longer available for claims.", "error");
+      return;
+    }
+
+    const newClaim = {
+      id: makeId("CLM", claimStore),
+      itemId,
+      itemName: item.name,
+      claimantName,
+      claimantContact,
+      proof,
+      status: "Pending"
+    };
     try {
-      const data = await apiRequest("/api/claims", {
-        method: "POST",
-        body: JSON.stringify({ itemId, claimantName, claimantContact, proof })
-      });
-      itemStore = data.items;
-      claimStore = data.claims;
-      if (adminAuthenticated) await refreshAdminData();
+      updateData(() => claimStore.unshift(newClaim));
     } catch (error) {
       showAlert("claimAlert", `Could not submit claim: ${error.message}`, "error");
       return;
@@ -491,15 +567,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   // Reset Demo Data
-  document.getElementById("resetDemoBtn").addEventListener("click", async () => {
+  document.getElementById("resetDemoBtn").addEventListener("click", () => {
     try {
-      const data = await apiRequest("/api/admin/reset", {
-        method: "POST",
-        body: JSON.stringify({})
+      updateData(() => {
+        itemStore = demoItems.map((record) => ({ ...record }));
+        claimStore = demoClaims.map((record) => ({ ...record }));
       });
-      adminItemStore = data.items;
-      adminClaimStore = data.claims;
-      await refreshPublicData();
     } catch (error) {
       window.alert(`Could not reset demo data: ${error.message}`);
       return;
@@ -507,52 +580,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderAll();
   });
 
-  document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+  document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const errorEl = document.getElementById("adminLoginError");
     errorEl.classList.add("hidden");
-    try {
-      const login = await apiRequest("/api/login", {
-        method: "POST",
-        body: JSON.stringify({ password: document.getElementById("adminPassword").value })
-      });
-      if (login.legacyMigrationPending) {
-        const existingData = await apiRequest("/api/admin/data");
-        const oldItems = localStorage.getItem(ITEMS_KEY);
-        const oldClaims = localStorage.getItem(CLAIMS_KEY);
-        const migration = oldItems || oldClaims
-          ? {
-              items: oldItems ? JSON.parse(oldItems) : existingData.items,
-              claims: oldClaims ? JSON.parse(oldClaims) : existingData.claims
-            }
-          : {};
-        const migrated = await apiRequest("/api/admin/migrate", {
-          method: "POST",
-          body: JSON.stringify(migration)
-        });
-        adminItemStore = migrated.items;
-        adminClaimStore = migrated.claims;
-        localStorage.removeItem(ITEMS_KEY);
-        localStorage.removeItem(CLAIMS_KEY);
-        await refreshPublicData();
-      } else {
-        await refreshAdminData();
-      }
-      document.getElementById("adminPassword").value = "";
-      setAdminView(true);
-      renderAll();
-    } catch (error) {
-      errorEl.textContent = error.message;
+    if (document.getElementById("adminPassword").value !== ADMIN_PASSWORD) {
+      errorEl.textContent = "Incorrect demo password.";
       errorEl.classList.remove("hidden");
+      return;
     }
+    document.getElementById("adminPassword").value = "";
+    setAdminView(true);
+    renderAll();
   });
 
-  document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
-    try {
-      await apiRequest("/api/logout", { method: "POST", body: JSON.stringify({}) });
-    } catch (error) {
-      window.alert(`Could not log out: ${error.message}`);
-    }
+  document.getElementById("adminLogoutBtn").addEventListener("click", () => {
     adminItemStore = [];
     adminClaimStore = [];
     setAdminView(false);
@@ -561,14 +603,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   setAdminView(false);
   try {
-    await refreshPublicData();
-    const session = await apiRequest("/api/session");
-    if (session.authenticated) {
-      await refreshAdminData();
-      setAdminView(true);
-    }
+    itemStore = readStoredArray(ITEMS_KEY, demoItems);
+    claimStore = readStoredArray(CLAIMS_KEY, demoClaims);
+    saveData();
   } catch (error) {
-    window.alert(`Could not load data from the local database: ${error.message}`);
+    window.alert(`Could not load browser data: ${error.message}`);
   }
   renderAll();
 });
